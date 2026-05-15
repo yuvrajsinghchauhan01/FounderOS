@@ -20,7 +20,7 @@ import {
   shopifyPullQueue,
   razorpayPullQueue,
   metaPullQueue,
-  sheetsPullQueue,
+  // sheetsPullQueue — disabled until Google Sheets processing is implemented
   dailyBriefingQueue,
   alertEvaluationQueue,
 } from '../lib/queues';
@@ -87,19 +87,16 @@ export async function schedulePolling(businessProfileId: string): Promise<void> 
     },
   );
 
-  // ── Google Sheets pull ─────────────────────────────────────────────────────
-  await sheetsPullQueue.add(
-    'sheets-pull',
-    { businessProfileId },
-    {
-      repeat: repeatOptions,
-      jobId: `google_sheets-${businessProfileId}`,
-    },
-  );
+  // ── Google Sheets pull — disabled until Sheets processing is implemented ──
+  // await sheetsPullQueue.add(
+  //   'sheets-pull',
+  //   { businessProfileId },
+  //   { repeat: repeatOptions, jobId: `google_sheets-${businessProfileId}` },
+  // );
 
   // eslint-disable-next-line no-console
   console.info(
-    `[scheduler] Registered 60-minute polling jobs for all four integrations ` +
+    `[scheduler] Registered 60-minute polling jobs for Shopify, Razorpay, Meta Ads ` +
       `for profile ${businessProfileId}`,
   );
 }
@@ -210,11 +207,12 @@ export function startDataCollectionCron(): ScheduledTask {
             { businessProfileId: id },
             { jobId: `meta-cron-${id}-${timestamp}` },
           );
-          await sheetsPullQueue.add(
-            'sheets-pull',
-            { businessProfileId: id },
-            { jobId: `sheets-cron-${id}-${timestamp}` },
-          );
+          // Google Sheets pull disabled until processing is implemented
+          // await sheetsPullQueue.add(
+          //   'sheets-pull',
+          //   { businessProfileId: id },
+          //   { jobId: `sheets-cron-${id}-${timestamp}` },
+          // );
 
           // Trigger alert evaluation after data collection
           await alertEvaluationQueue.add(

@@ -21,8 +21,10 @@
   },
   "dependencies": {
     "bullmq": "^5.34.5",
+    "cors": "^2.8.6",
     "dotenv": "^16.4.7",
     "express": "^4.21.2",
+    "express-rate-limit": "^8.5.2",
     "facebook-nodejs-business-sdk": "^24.0.1",
     "googleapis": "^171.4.0",
     "groq-sdk": "1.2.0",
@@ -35,6 +37,7 @@
     "uuid": "^14.0.0"
   },
   "devDependencies": {
+    "@types/cors": "^2.8.19",
     "@types/express": "^5.0.0",
     "@types/helmet": "^0.0.48",
     "@types/jest": "^29.5.14",

@@ -1,5 +1,6 @@
 import express, { Application, Request, Response, NextFunction } from 'express';
 import helmet from 'helmet';
+import cors from 'cors';
 import path from 'path';
 import onboardingRouter from './routes/onboarding';
 import webhookRouter from './routes/webhooks';
@@ -23,6 +24,14 @@ const app: Application = express();
 // ─── Security headers (helmet) ────────────────────────────────────────────────
 // Sets X-Content-Type-Options, X-Frame-Options, Strict-Transport-Security, etc.
 app.use(helmet());
+
+// ─── CORS ─────────────────────────────────────────────────────────────────────
+// Allow requests from the frontend domain. In production set FRONTEND_URL to
+// your actual domain (e.g. https://app.founderos.in).
+app.use(cors({
+  origin: process.env.FRONTEND_URL ?? 'http://localhost:3000',
+  credentials: true,
+}));
 
 // ─── HTTPS enforcement (production only) ──────────────────────────────────────
 // Redirect plain HTTP requests to HTTPS when running behind a TLS-terminating

@@ -35,10 +35,14 @@ import {
   handleMetaCallback,
   MetaOAuthError,
 } from '../services/meta.service';
+// Google Sheets connect route disabled until Sheets data processing is implemented
+// import { connectGoogleSheet, GoogleSheetsError } from '../services/google-sheets.service';
 import {
-  connectGoogleSheet,
-  GoogleSheetsError,
-} from '../services/google-sheets.service';
+  shopifyPullQueue,
+  razorpayPullQueue,
+  metaPullQueue,
+  // sheetsPullQueue — disabled until Google Sheets processing is implemented
+} from '../lib/queues';
 
 const router = Router();
 
@@ -197,6 +201,14 @@ router.get('/shopify/callback', async (req: Request, res: Response): Promise<voi
     res.redirect(
       `/connect?profileId=${encodeURIComponent(result.businessProfileId)}&connected=shopify`,
     );
+
+    // Enqueue an immediate Shopify pull so the founder sees data right away
+    // (don't await — the redirect already happened)
+    shopifyPullQueue.add(
+      'shopify-pull',
+      { businessProfileId: result.businessProfileId },
+      { jobId: `shopify-first-pull-${result.businessProfileId}` },
+    ).catch((err) => console.error('[onboarding] Failed to enqueue first Shopify pull:', err));
   } catch (err) {
     if (err instanceof ShopifyOAuthError) {
       switch (err.code) {
@@ -322,6 +334,12 @@ router.get('/razorpay/callback', async (req: Request, res: Response): Promise<vo
     res.redirect(
       `/connect?profileId=${encodeURIComponent(result.businessProfileId)}&connected=razorpay`,
     );
+
+    razorpayPullQueue.add(
+      'razorpay-pull',
+      { businessProfileId: result.businessProfileId },
+      { jobId: `razorpay-first-pull-${result.businessProfileId}` },
+    ).catch((err) => console.error('[onboarding] Failed to enqueue first Razorpay pull:', err));
   } catch (err) {
     if (err instanceof RazorpayOAuthError) {
       switch (err.code) {
@@ -442,6 +460,12 @@ router.get('/meta/callback', async (req: Request, res: Response): Promise<void> 
     res.redirect(
       `/connect?profileId=${encodeURIComponent(result.businessProfileId)}&connected=meta_ads`,
     );
+
+    metaPullQueue.add(
+      'meta-pull',
+      { businessProfileId: result.businessProfileId },
+      { jobId: `meta-first-pull-${result.businessProfileId}` },
+    ).catch((err) => console.error('[onboarding] Failed to enqueue first Meta pull:', err));
   } catch (err) {
     if (err instanceof MetaOAuthError) {
       switch (err.code) {
@@ -477,86 +501,9 @@ router.get('/meta/callback', async (req: Request, res: Response): Promise<void> 
   }
 });
 
-/**
- * POST /api/onboarding/google-sheets/connect
- *
- * Connects a publicly shareable Google Sheet to a Business_Profile.
- * For the pilot, sheets must be shared with "Anyone with the link can view" access.
- *
- * Body (JSON):
- *   businessProfileId  string  required  — the Business_Profile to associate the sheet with
- *   sheetUrl           string  required  — the shareable Google Sheets URL
- *
- * Responses:
- *   200  { success: true, businessProfileId }  — connection successful
- *   400  { error }  — missing fields or invalid URL format
- *   403  { error }  — sheet is not publicly accessible
- *   404  { error }  — business profile not found
- *   500  { error }  — unexpected server error
- *
- * Requirements: 1.6, 1.7
- */
-router.post('/google-sheets/connect', async (req: Request, res: Response): Promise<void> => {
-  try {
-    const { businessProfileId, sheetUrl } = req.body as Record<string, unknown>;
-
-    // Validate required fields
-    if (!businessProfileId || typeof businessProfileId !== 'string' || businessProfileId.trim() === '') {
-      res.status(400).json({ error: 'Missing required field: businessProfileId' });
-      return;
-    }
-
-    if (!sheetUrl || typeof sheetUrl !== 'string' || sheetUrl.trim() === '') {
-      res.status(400).json({ error: 'Missing required field: sheetUrl' });
-      return;
-    }
-
-    const result = await connectGoogleSheet({
-      businessProfileId: businessProfileId.trim(),
-      sheetUrl: sheetUrl.trim(),
-    });
-
-    res.status(200).json({
-      success: true,
-      businessProfileId: result.businessProfileId,
-    });
-  } catch (err) {
-    if (err instanceof GoogleSheetsError) {
-      switch (err.code) {
-        case 'INVALID_URL':
-          res.status(400).json({ error: err.message });
-          return;
-
-        case 'NOT_ACCESSIBLE':
-          res.status(403).json({ error: err.message });
-          return;
-
-        case 'NOT_FOUND':
-          res.status(400).json({ error: err.message });
-          return;
-
-        case 'PROFILE_NOT_FOUND':
-          res.status(404).json({ error: err.message });
-          return;
-
-        case 'MISSING_CONFIG':
-          // eslint-disable-next-line no-console
-          console.error('Google Sheets configuration error:', err.message);
-          res.status(500).json({ error: 'Google Sheets integration is not configured' });
-          return;
-
-        case 'VALIDATION_FAILED':
-          // eslint-disable-next-line no-console
-          console.error('Google Sheets validation error:', err.message);
-          res.status(500).json({ error: 'Failed to validate Google Sheet access' });
-          return;
-      }
-    }
-
-    // eslint-disable-next-line no-console
-    console.error('Unexpected error in POST /api/onboarding/google-sheets/connect:', err);
-    res.status(500).json({ error: 'Internal server error' });
-  }
-});
+// ─── Google Sheets connect — disabled until Sheets data processing is built ──
+// Uncomment this route when Option B (Sheets insight processing) is implemented.
+//
+// router.post('/google-sheets/connect', async (req, res) => { ... });
 
 export default router;

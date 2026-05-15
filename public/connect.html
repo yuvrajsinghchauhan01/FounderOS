@@ -188,24 +188,6 @@
         </div>
       </div>
 
-      <div class="integration" id="i-sheets">
-        <div class="int-left">
-          <div class="int-icon">📊</div>
-          <div><div class="int-name">Google Sheets</div><div class="int-desc">Offline or manual data</div></div>
-        </div>
-        <div style="display:flex;align-items:center;gap:8px">
-          <span class="int-badge badge-opt" id="b-sheets">Optional</span>
-          <button class="int-btn int-btn-connect" onclick="toggleSheets()">Connect</button>
-        </div>
-      </div>
-      <div class="sheets-expand" id="sheets-exp">
-        <label style="font-size:13px;font-weight:600;margin-bottom:6px;display:block">Paste your Google Sheet link</label>
-        <p style="font-size:12px;color:#888;margin-bottom:8px">Sheet must be set to "Anyone with the link can view"</p>
-        <input type="text" id="sheets-url" placeholder="https://docs.google.com/spreadsheets/d/..." />
-        <div id="m-sheets" class="msg"></div>
-        <button class="btn btn-black" onclick="connectSheets()">Connect Sheet →</button>
-      </div>
-
       <hr class="divider" />
       <button class="btn btn-black" onclick="finish()">Done — show me my dashboard →</button>
       <div class="skip-link"><a href="#" onclick="finish();return false">Connect more integrations later</a></div>
@@ -330,8 +312,8 @@ function wireLinks() {
 }
 
 function markDone(src) {
-  const imap = {shopify:'i-shopify',razorpay:'i-razorpay',meta_ads:'i-meta',google_sheets:'i-sheets'};
-  const bmap = {shopify:'b-shopify',razorpay:'b-razorpay',meta_ads:'b-meta',google_sheets:'b-sheets'};
+  const imap = {shopify:'i-shopify',razorpay:'i-razorpay',meta_ads:'i-meta'};
+  const bmap = {shopify:'b-shopify',razorpay:'b-razorpay',meta_ads:'b-meta'};
   const el = document.getElementById(imap[src]);
   const b  = document.getElementById(bmap[src]);
   if (el) el.classList.add('done');
@@ -351,7 +333,6 @@ window.addEventListener('DOMContentLoaded', () => {
 });
 
 function toggleShopify() { document.getElementById('shopify-exp').classList.toggle('open'); }
-function toggleSheets()  { document.getElementById('sheets-exp').classList.toggle('open'); }
 
 function connectShopify() {
   clr('m-shopify');
@@ -359,22 +340,6 @@ function connectShopify() {
   if (!d) return msg('m-shopify','Enter your store URL.','err');
   if (!d.includes('.myshopify.com')) return msg('m-shopify','Must be a .myshopify.com domain.','err');
   window.location.href = API + '/api/onboarding/shopify/connect?shop=' + encodeURIComponent(d) + '&businessProfileId=' + encodeURIComponent(profileId);
-}
-
-async function connectSheets() {
-  clr('m-sheets');
-  const url = document.getElementById('sheets-url').value.trim();
-  if (!url || !url.includes('docs.google.com/spreadsheets')) return msg('m-sheets','Paste a valid Google Sheets link.','err');
-  msg('m-sheets','Connecting...','info');
-  try {
-    const r = await fetch(API + '/api/onboarding/google-sheets/connect', {
-      method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({ businessProfileId: profileId, sheetUrl: url })
-    });
-    const d = await r.json();
-    if (r.ok) { msg('m-sheets','Sheet connected!','ok'); markDone('google_sheets'); document.getElementById('sheets-exp').classList.remove('open'); }
-    else msg('m-sheets', d.error || 'Make sure the sheet is publicly shared.', 'err');
-  } catch { msg('m-sheets','Network error.','err'); }
 }
 
 function finish() { goStep(5); }

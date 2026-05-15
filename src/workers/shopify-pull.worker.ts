@@ -27,20 +27,32 @@ export interface ShopifyPullJobData {
   businessProfileId: string;
 }
 
-// ─── Alert Engine stub ────────────────────────────────────────────────────────
+// ─── Degraded notification ────────────────────────────────────────────────────
 
 /**
- * Notify the Alert Engine that a data source has become degraded.
- * This is a stub — the real implementation will be wired in Task 8.
- *
- * Requirements: 2.7
+ * Notify the founder via WhatsApp when their Shopify integration fails
+ * after all retries, so they can reconnect it from the dashboard.
  */
-async function notifyAlertEngineDegraded(businessProfileId: string): Promise<void> {
-  // TODO: Wire to Alert Engine in Task 8 (evaluateAndDispatch)
-  // eslint-disable-next-line no-console
-  console.warn(
-    `[Alert Engine stub] Shopify integration degraded for profile: ${businessProfileId}`,
-  );
+async function notifyFounderDegraded(businessProfileId: string): Promise<void> {
+  try {
+    const { query } = await import('../lib/db');
+    const { sendMessage } = await import('../services/whatsapp.service');
+    const result = await query<{ whatsapp_number: string; founder_name: string }>(
+      `SELECT whatsapp_number, founder_name FROM business_profiles WHERE id = $1`,
+      [businessProfileId],
+    );
+    if (!result.rows.length) return;
+    const { whatsapp_number, founder_name } = result.rows[0];
+    const firstName = founder_name.split(' ')[0];
+    await sendMessage(
+      whatsapp_number,
+      `Hi ${firstName}! ⚠️ FounderOS is having trouble pulling your Shopify data. ` +
+      `Please reconnect Shopify from your dashboard: ${process.env.APP_BASE_URL ?? ''}/connect.html`,
+    );
+  } catch (err) {
+    // eslint-disable-next-line no-console
+    console.error('[shopify-pull] Failed to send degraded notification:', err);
+  }
 }
 
 // ─── Worker processor ─────────────────────────────────────────────────────────
@@ -117,7 +129,7 @@ shopifyPullWorker.on('failed', async (job, err) => {
   if (isFinalFailure) {
     try {
       await markShopifyDegraded(businessProfileId);
-      await notifyAlertEngineDegraded(businessProfileId);
+      await notifyFounderDegraded(businessProfileId);
       // eslint-disable-next-line no-console
       console.error(
         `[shopify-pull] Integration marked degraded for profile ${businessProfileId}`,

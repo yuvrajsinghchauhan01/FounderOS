@@ -11,11 +11,49 @@
 import { Router, Request, Response } from 'express';
 import { createHash, randomInt, randomUUID } from 'crypto';
 import jwt from 'jsonwebtoken';
+import rateLimit from 'express-rate-limit';
 import redis, { otpKey, dashboardSessionKey, TTL } from '../lib/redis';
 import { query } from '../lib/db';
 import { sendMessage } from '../services/whatsapp.service';
 
 const router = Router();
+
+// ─── Rate limiters ────────────────────────────────────────────────────────────
+
+/** Max 5 OTP requests per phone per 15 minutes — prevents SMS spam */
+const otpRequestLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 5,
+  // Rate-limit by WhatsApp number (primary) or IP (fallback).
+  // IPv6-mapped IPv4 addresses are normalised to prevent bypass.
+  keyGenerator: (req) => {
+    const num = (req.body as Record<string, unknown>)?.whatsappNumber;
+    if (typeof num === 'string' && num.trim()) return num.trim();
+    const ip = req.ip ?? req.socket.remoteAddress ?? 'unknown';
+    return ip.replace(/^::ffff:/, '');
+  },
+  message: { error: 'Too many OTP requests. Please wait 15 minutes before trying again.' },
+  standardHeaders: true,
+  legacyHeaders: false,
+  // We handle IPv6 normalisation manually above — suppress the library warning
+  validate: { xForwardedForHeader: false, keyGeneratorIpFallback: false },
+});
+
+/** Max 10 OTP verify attempts per phone per 15 minutes — prevents brute-force */
+const otpVerifyLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  keyGenerator: (req) => {
+    const num = (req.body as Record<string, unknown>)?.whatsappNumber;
+    if (typeof num === 'string' && num.trim()) return num.trim();
+    const ip = req.ip ?? req.socket.remoteAddress ?? 'unknown';
+    return ip.replace(/^::ffff:/, '');
+  },
+  message: { error: 'Too many verification attempts. Please wait 15 minutes.' },
+  standardHeaders: true,
+  legacyHeaders: false,
+  validate: { xForwardedForHeader: false, keyGeneratorIpFallback: false },
+});
 
 /**
  * Generate a 6-digit OTP as a zero-padded string
@@ -65,7 +103,7 @@ async function logAuthEvent(
  *   404  { error }                        — WhatsApp number not registered
  *   500  { error }                        — unexpected server error
  */
-router.post('/otp/request', async (req: Request, res: Response): Promise<void> => {
+router.post('/otp/request', otpRequestLimiter, async (req: Request, res: Response): Promise<void> => {
   try {
     const { whatsappNumber } = req.body as Record<string, unknown>;
 
@@ -128,7 +166,7 @@ router.post('/otp/request', async (req: Request, res: Response): Promise<void> =
  *   404  { error }                    — WhatsApp number not registered
  *   500  { error }                    — unexpected server error
  */
-router.post('/otp/verify', async (req: Request, res: Response): Promise<void> => {
+router.post('/otp/verify', otpVerifyLimiter, async (req: Request, res: Response): Promise<void> => {
   try {
     const { whatsappNumber, otp } = req.body as Record<string, unknown>;
 

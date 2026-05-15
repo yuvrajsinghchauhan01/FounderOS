@@ -27,20 +27,28 @@ export interface MetaPullJobData {
   businessProfileId: string;
 }
 
-// ─── Alert Engine stub ────────────────────────────────────────────────────────
+// ─── Degraded notification ────────────────────────────────────────────────────
 
-/**
- * Notify the Alert Engine that a data source has become degraded.
- * This is a stub — the real implementation will be wired in Task 8.
- *
- * Requirements: 2.7
- */
-async function notifyAlertEngineDegraded(businessProfileId: string): Promise<void> {
-  // TODO: Wire to Alert Engine in Task 8 (evaluateAndDispatch)
-  // eslint-disable-next-line no-console
-  console.warn(
-    `[Alert Engine stub] Meta Ads integration degraded for profile: ${businessProfileId}`,
-  );
+async function notifyFounderDegraded(businessProfileId: string): Promise<void> {
+  try {
+    const { query } = await import('../lib/db');
+    const { sendMessage } = await import('../services/whatsapp.service');
+    const result = await query<{ whatsapp_number: string; founder_name: string }>(
+      `SELECT whatsapp_number, founder_name FROM business_profiles WHERE id = $1`,
+      [businessProfileId],
+    );
+    if (!result.rows.length) return;
+    const { whatsapp_number, founder_name } = result.rows[0];
+    const firstName = founder_name.split(' ')[0];
+    await sendMessage(
+      whatsapp_number,
+      `Hi ${firstName}! ⚠️ FounderOS is having trouble pulling your Meta Ads data. ` +
+      `Please reconnect Meta Ads from your dashboard: ${process.env.APP_BASE_URL ?? ''}/connect.html`,
+    );
+  } catch (err) {
+    // eslint-disable-next-line no-console
+    console.error('[meta-pull] Failed to send degraded notification:', err);
+  }
 }
 
 // ─── Worker processor ─────────────────────────────────────────────────────────
@@ -116,7 +124,7 @@ metaPullWorker.on('failed', async (job, err) => {
   if (isFinalFailure) {
     try {
       await markMetaDegraded(businessProfileId);
-      await notifyAlertEngineDegraded(businessProfileId);
+      await notifyFounderDegraded(businessProfileId);
       // eslint-disable-next-line no-console
       console.error(
         `[meta-pull] Integration marked degraded for profile ${businessProfileId}`,
