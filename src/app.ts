@@ -1,5 +1,6 @@
 import express, { Application, Request, Response, NextFunction } from 'express';
 import helmet from 'helmet';
+import path from 'path';
 import onboardingRouter from './routes/onboarding';
 import webhookRouter from './routes/webhooks';
 import razorpayWebhookRouter from './routes/razorpay-webhook';
@@ -48,6 +49,10 @@ app.use(
   }),
 );
 app.use(express.urlencoded({ extended: true }));
+
+// ─── Static files ─────────────────────────────────────────────────────────────
+// Serves public/connect.html at /connect for the integration setup page
+app.use(express.static(path.join(__dirname, '..', 'public')));
 
 // ─── Health check ─────────────────────────────────────────────────────────────
 app.get('/health', (_req: Request, res: Response) => {

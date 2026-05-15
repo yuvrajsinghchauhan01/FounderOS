@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FounderOS — Get Started</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f8f8f8;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+    .wrap{max-width:460px;width:100%}
+    .logo{text-align:center;margin-bottom:24px}
+    .logo h1{font-size:26px;font-weight:800;letter-spacing:-0.5px}
+    .logo p{color:#666;font-size:14px;margin-top:4px}
+    .card{background:#fff;border-radius:16px;padding:28px;box-shadow:0 2px 20px rgba(0,0,0,.07)}
+    .step{display:none}
+    .step.active{display:block}
+    .step-label{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#aaa;margin-bottom:16px}
+    h2{font-size:20px;font-weight:700;margin-bottom:6px}
+    .sub{color:#666;font-size:14px;margin-bottom:22px;line-height:1.5}
+    label{display:block;font-size:13px;font-weight:600;margin-bottom:5px;color:#333}
+    input{width:100%;padding:11px 14px;border:1.5px solid #e0e0e0;border-radius:8px;font-size:15px;outline:none;transition:border .15s;margin-bottom:14px}
+    input:focus{border-color:#111}
+    .phone-wrap{display:flex;gap:8px;margin-bottom:14px}
+    .phone-prefix{padding:11px 14px;border:1.5px solid #e0e0e0;border-radius:8px;font-size:15px;background:#f5f5f5;color:#555;white-space:nowrap;flex-shrink:0}
+    .phone-wrap input{margin-bottom:0;flex:1}
+    .btn{width:100%;padding:13px;border:none;border-radius:8px;font-size:15px;font-weight:700;cursor:pointer;transition:background .15s}
+    .btn-black{background:#111;color:#fff}
+    .btn-black:hover{background:#333}
+    .btn-outline{background:#fff;color:#111;border:1.5px solid #ddd;margin-top:10px}
+    .btn-outline:hover{background:#f5f5f5}
+    .msg{font-size:13px;padding:10px 14px;border-radius:8px;margin-bottom:14px;display:none}
+    .msg.err{background:#fef2f2;color:#dc2626;display:block}
+    .msg.ok{background:#f0fdf4;color:#16a34a;display:block}
+    .msg.info{background:#eff6ff;color:#2563eb;display:block}
+    .otp-hint{font-size:13px;color:#666;text-align:center;margin-bottom:16px}
+    .otp-hint span{font-weight:700;color:#111}
+    .otp-input{text-align:center;font-size:28px;font-weight:700;letter-spacing:12px;padding:14px}
+    .divider{border:none;border-top:1px solid #eee;margin:20px 0}
+    .integration{display:flex;align-items:center;justify-content:space-between;padding:14px;border:1.5px solid #e5e5e5;border-radius:10px;margin-bottom:10px;transition:border .15s}
+    .integration.done{border-color:#22c55e;background:#f0fdf4}
+    .int-left{display:flex;align-items:center;gap:12px}
+    .int-icon{font-size:22px;width:32px;text-align:center}
+    .int-name{font-weight:700;font-size:14px}
+    .int-desc{font-size:12px;color:#888;margin-top:1px}
+    .int-badge{font-size:11px;font-weight:700;padding:3px 8px;border-radius:20px}
+    .badge-rec{background:#fef3c7;color:#d97706}
+    .badge-opt{background:#f3f4f6;color:#6b7280}
+    .badge-done{background:#dcfce7;color:#16a34a}
+    .int-btn{padding:7px 14px;border-radius:6px;border:none;cursor:pointer;font-size:13px;font-weight:600;white-space:nowrap;text-decoration:none;display:inline-block}
+    .int-btn-connect{background:#111;color:#fff}
+    .int-btn-connect:hover{background:#333}
+    .shopify-expand,.sheets-expand{display:none;padding:12px;background:#f9f9f9;border-radius:8px;margin-top:-4px;margin-bottom:10px}
+    .shopify-expand.open,.sheets-expand.open{display:block}
+    .shopify-expand input,.sheets-expand input{margin-bottom:8px}
+    .shopify-expand .btn,.sheets-expand .btn{padding:10px}
+    .progress{display:flex;gap:6px;margin-bottom:24px}
+    .pdot{height:4px;flex:1;border-radius:2px;background:#e5e5e5;transition:background .3s}
+    .pdot.done{background:#111}
+    .wa-box{background:#f0fdf4;border:1.5px solid #86efac;border-radius:10px;padding:14px;margin-bottom:20px;display:flex;align-items:flex-start;gap:10px}
+    .wa-box .icon{font-size:22px;flex-shrink:0}
+    .wa-box p{font-size:13px;color:#166534;line-height:1.5}
+    .skip-link{text-align:center;margin-top:14px}
+    .skip-link a{font-size:13px;color:#aaa;text-decoration:none}
+    .skip-link a:hover{color:#666}
+    .success-icon{text-align:center;font-size:56px;margin-bottom:12px}
+    .cat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+    .cat-btn{padding:10px;border:1.5px solid #e0e0e0;border-radius:8px;background:#fff;cursor:pointer;font-size:13px;font-weight:600;text-align:center;transition:all .15s}
+    .cat-btn:hover{border-color:#111;background:#f9f9f9}
+    .cat-btn.sel{border-color:#111;background:#111;color:#fff}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="logo">
+    <h1>FounderOS</h1>
+    <p>Your AI business assistant on WhatsApp</p>
+  </div>
+  <div class="card">
+    <div class="progress">
+      <div class="pdot" id="d1"></div>
+      <div class="pdot" id="d2"></div>
+      <div class="pdot" id="d3"></div>
+      <div class="pdot" id="d4"></div>
+    </div>
+
+    <!-- Step 1: Register -->
+    <div class="step active" id="s1">
+      <div class="step-label">Step 1 of 4</div>
+      <h2>Let's get you set up 👋</h2>
+      <p class="sub">We'll send a WhatsApp message to verify your number. Takes 2 minutes.</p>
+      <div id="m1" class="msg"></div>
+      <label>Your name</label>
+      <input type="text" id="fname" placeholder="Arjun Mehta" autocomplete="name" />
+      <label>Business name</label>
+      <input type="text" id="bname" placeholder="CrunchBox Snacks" />
+      <label>Business category</label>
+      <div class="cat-grid">
+        <button class="cat-btn" onclick="selCat(this,'D2C Food and Snacks')">🍿 Food &amp; Snacks</button>
+        <button class="cat-btn" onclick="selCat(this,'D2C Fashion')">👗 Fashion</button>
+        <button class="cat-btn" onclick="selCat(this,'D2C Beauty and Skincare')">💄 Beauty</button>
+        <button class="cat-btn" onclick="selCat(this,'D2C Health and Wellness')">💊 Health</button>
+        <button class="cat-btn" onclick="selCat(this,'D2C Electronics')">📱 Electronics</button>
+        <button class="cat-btn" onclick="selCat(this,'D2C Other')">📦 Other</button>
+      </div>
+      <input type="hidden" id="bcat" />
+      <label>WhatsApp number</label>
+      <div class="phone-wrap">
+        <div class="phone-prefix">🇮🇳 +91</div>
+        <input type="tel" id="phone" placeholder="9876543210" maxlength="10" inputmode="numeric" />
+      </div>
+      <button class="btn btn-black" onclick="register()">Send OTP on WhatsApp →</button>
+    </div>
+
+    <!-- Step 2: OTP -->
+    <div class="step" id="s2">
+      <div class="step-label">Step 2 of 4</div>
+      <h2>Check your WhatsApp 📱</h2>
+      <div id="m2" class="msg"></div>
+      <p class="otp-hint">We sent a 6-digit code to <span id="otp-ph"></span></p>
+      <label>Enter the code</label>
+      <input type="tel" id="otp" class="otp-input" placeholder="------" maxlength="6" inputmode="numeric" oninput="this.value=this.value.replace(/[^0-9]/g,'')" />
+      <button class="btn btn-black" onclick="verifyOtp()">Verify &amp; Continue →</button>
+      <button class="btn btn-outline" onclick="resendOtp()">Resend code</button>
+    </div>
+
+    <!-- Step 3: WhatsApp info -->
+    <div class="step" id="s3">
+      <div class="step-label">Step 3 of 4</div>
+      <h2>You're verified! ✅</h2>
+      <p class="sub">FounderOS will message you on WhatsApp every morning with your business briefing and alerts.</p>
+      <div class="wa-box">
+        <div class="icon">💬</div>
+        <p><strong>Your WhatsApp number is now your login.</strong><br/>Every morning at 9 AM you'll get a summary of your revenue, orders, ad spend, and stock alerts — directly on WhatsApp. No app to open.</p>
+      </div>
+      <p class="sub" style="margin-bottom:16px">Save this number on WhatsApp so you can chat with your AI assistant anytime:</p>
+      <div style="background:#f5f5f5;border-radius:8px;padding:14px;text-align:center;margin-bottom:20px">
+        <div style="font-size:13px;color:#666;margin-bottom:4px">FounderOS WhatsApp</div>
+        <div style="font-size:22px;font-weight:800;letter-spacing:1px" id="wa-num">+91 XXXXX XXXXX</div>
+        <div style="font-size:12px;color:#aaa;margin-top:4px">Save this and send "Hi" to get started</div>
+      </div>
+      <button class="btn btn-black" onclick="goStep(4)">Connect My Store →</button>
+      <div class="skip-link"><a href="#" onclick="goStep(4);return false">Skip, connect later</a></div>
+    </div>
+
+    <!-- Step 4: Integrations -->
+    <div class="step" id="s4">
+      <div class="step-label">Step 4 of 4 — Connect your tools</div>
+      <h2>Connect your store 🔗</h2>
+      <p class="sub">FounderOS pulls your data every hour. Connect at least one to get started.</p>
+      <div id="m4" class="msg"></div>
+
+      <div class="integration" id="i-shopify">
+        <div class="int-left">
+          <div class="int-icon">🛍️</div>
+          <div><div class="int-name">Shopify</div><div class="int-desc">Orders, revenue &amp; inventory</div></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="int-badge badge-rec" id="b-shopify">Recommended</span>
+          <button class="int-btn int-btn-connect" onclick="toggleShopify()">Connect</button>
+        </div>
+      </div>
+      <div class="shopify-expand" id="shopify-exp">
+        <label style="font-size:13px;font-weight:600;margin-bottom:6px;display:block">Your Shopify store URL</label>
+        <input type="text" id="shopify-domain" placeholder="your-store.myshopify.com" />
+        <div id="m-shopify" class="msg"></div>
+        <button class="btn btn-black" onclick="connectShopify()">Connect Shopify →</button>
+      </div>
+
+      <div class="integration" id="i-razorpay">
+        <div class="int-left">
+          <div class="int-icon">💳</div>
+          <div><div class="int-name">Razorpay</div><div class="int-desc">Payments &amp; transactions</div></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="int-badge badge-opt" id="b-razorpay">Optional</span>
+          <a class="int-btn int-btn-connect" id="rzp-link" href="#">Connect</a>
+        </div>
+      </div>
+
+      <div class="integration" id="i-meta">
+        <div class="int-left">
+          <div class="int-icon">📣</div>
+          <div><div class="int-name">Meta Ads</div><div class="int-desc">Facebook &amp; Instagram ad spend</div></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="int-badge badge-opt" id="b-meta">Optional</span>
+          <a class="int-btn int-btn-connect" id="meta-link" href="#">Connect</a>
+        </div>
+      </div>
+
+      <div class="integration" id="i-sheets">
+        <div class="int-left">
+          <div class="int-icon">📊</div>
+          <div><div class="int-name">Google Sheets</div><div class="int-desc">Offline or manual data</div></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="int-badge badge-opt" id="b-sheets">Optional</span>
+          <button class="int-btn int-btn-connect" onclick="toggleSheets()">Connect</button>
+        </div>
+      </div>
+      <div class="sheets-expand" id="sheets-exp">
+        <label style="font-size:13px;font-weight:600;margin-bottom:6px;display:block">Paste your Google Sheet link</label>
+        <p style="font-size:12px;color:#888;margin-bottom:8px">Sheet must be set to "Anyone with the link can view"</p>
+        <input type="text" id="sheets-url" placeholder="https://docs.google.com/spreadsheets/d/..." />
+        <div id="m-sheets" class="msg"></div>
+        <button class="btn btn-black" onclick="connectSheets()">Connect Sheet →</button>
+      </div>
+
+      <hr class="divider" />
+      <button class="btn btn-black" onclick="finish()">Done — show me my dashboard →</button>
+      <div class="skip-link"><a href="#" onclick="finish();return false">Connect more integrations later</a></div>
+    </div>
+
+    <!-- Step 5: Done -->
+    <div class="step" id="s5">
+      <div class="success-icon">🎉</div>
+      <h2 style="text-align:center">You're all set!</h2>
+      <p class="sub" style="text-align:center;margin-top:8px">FounderOS is now pulling your data. You'll get your first WhatsApp briefing tomorrow morning at 9 AM.</p>
+      <hr class="divider" />
+      <div class="wa-box">
+        <div class="icon">💬</div>
+        <p><strong>Try it now!</strong> Send a message to FounderOS on WhatsApp:<br/>
+        <em>"What were my sales yesterday?"</em><br/>
+        <em>"Which product should I restock?"</em><br/>
+        <em>"Write me an Instagram caption for my best seller"</em></p>
+      </div>
+      <button class="btn btn-black" onclick="openWA()">Open WhatsApp Chat →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = window.location.origin;
+const WA_NUMBER = '919XXXXXXXXX'; // Replace with your WhatsApp Business number
+
+let profileId = localStorage.getItem('fo_pid') || '';
+let waFull = '';
+
+function goStep(n) {
+  document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+  document.getElementById('s' + n).classList.add('active');
+  for (let i = 1; i <= 4; i++) {
+    document.getElementById('d' + i).classList.toggle('done', i < n);
+  }
+  window.scrollTo(0, 0);
+}
+
+function msg(id, text, type) {
+  const el = document.getElementById(id);
+  el.textContent = text;
+  el.className = 'msg ' + type;
+}
+function clr(id) { document.getElementById(id).className = 'msg'; }
+
+function selCat(btn, val) {
+  document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('sel'));
+  btn.classList.add('sel');
+  document.getElementById('bcat').value = val;
+}
+
+async function register() {
+  clr('m1');
+  const name  = document.getElementById('fname').value.trim();
+  const biz   = document.getElementById('bname').value.trim();
+  const cat   = document.getElementById('bcat').value;
+  const phone = document.getElementById('phone').value.trim();
+  if (!name)  return msg('m1','Please enter your name.','err');
+  if (!biz)   return msg('m1','Please enter your business name.','err');
+  if (!cat)   return msg('m1','Please select a business category.','err');
+  if (!phone || phone.length < 10) return msg('m1','Enter a valid 10-digit WhatsApp number.','err');
+  waFull = '91' + phone;
+  msg('m1','Registering...','info');
+  try {
+    const r = await fetch(API + '/api/onboarding/register', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ founderName:name, whatsappNumber:waFull, businessName:biz, businessCategory:cat })
+    });
+    const d = await r.json();
+    if (r.ok) { profileId = d.businessProfile.id; localStorage.setItem('fo_pid', profileId); }
+    else if (r.status !== 409) return msg('m1', d.error || 'Registration failed.', 'err');
+
+    msg('m1','Sending OTP to your WhatsApp...','info');
+    const r2 = await fetch(API + '/api/auth/otp/request', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ whatsappNumber: waFull })
+    });
+    const d2 = await r2.json();
+    if (!r2.ok) return msg('m1', d2.error || 'Could not send OTP.', 'err');
+    document.getElementById('otp-ph').textContent = '+91 ' + phone;
+    goStep(2);
+  } catch(e) { msg('m1','Network error. Check your connection.','err'); }
+}
+
+async function verifyOtp() {
+  clr('m2');
+  const otp = document.getElementById('otp').value.trim();
+  if (!otp || otp.length !== 6) return msg('m2','Enter the 6-digit code from WhatsApp.','err');
+  msg('m2','Verifying...','info');
+  try {
+    const r = await fetch(API + '/api/auth/otp/verify', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ whatsappNumber: waFull, otp })
+    });
+    const d = await r.json();
+    if (!r.ok) return msg('m2', d.error === 'Invalid OTP' ? 'Wrong code. Check WhatsApp and try again.' : d.error, 'err');
+    localStorage.setItem('fo_token', d.token);
+    wireLinks();
+    document.getElementById('wa-num').textContent = '+91 ' + WA_NUMBER.replace('91','').replace(/(\d{5})(\d{5})/, '$1 $2');
+    goStep(3);
+  } catch(e) { msg('m2','Network error.','err'); }
+}
+
+async function resendOtp() {
+  clr('m2');
+  msg('m2','Resending...','info');
+  try {
+    const r = await fetch(API + '/api/auth/otp/request', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ whatsappNumber: waFull })
+    });
+    if (r.ok) msg('m2','New code sent!','ok');
+    else msg('m2','Could not resend. Try again.','err');
+  } catch { msg('m2','Network error.','err'); }
+}
+
+function wireLinks() {
+  if (!profileId) return;
+  document.getElementById('rzp-link').href = API + '/api/onboarding/razorpay/connect?businessProfileId=' + encodeURIComponent(profileId);
+  document.getElementById('meta-link').href = API + '/api/onboarding/meta/connect?businessProfileId=' + encodeURIComponent(profileId);
+}
+
+function markDone(src) {
+  const imap = {shopify:'i-shopify',razorpay:'i-razorpay',meta_ads:'i-meta',google_sheets:'i-sheets'};
+  const bmap = {shopify:'b-shopify',razorpay:'b-razorpay',meta_ads:'b-meta',google_sheets:'b-sheets'};
+  const el = document.getElementById(imap[src]);
+  const b  = document.getElementById(bmap[src]);
+  if (el) el.classList.add('done');
+  if (b)  { b.textContent = 'Connected ✓'; b.className = 'int-badge badge-done'; }
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  const p = new URLSearchParams(window.location.search);
+  const connected = p.get('connected');
+  if (connected && profileId) {
+    wireLinks();
+    goStep(4);
+    const names = {shopify:'Shopify',razorpay:'Razorpay',meta_ads:'Meta Ads'};
+    msg('m4', '✅ ' + (names[connected] || connected) + ' connected successfully!', 'ok');
+    markDone(connected);
+  }
+});
+
+function toggleShopify() { document.getElementById('shopify-exp').classList.toggle('open'); }
+function toggleSheets()  { document.getElementById('sheets-exp').classList.toggle('open'); }
+
+function connectShopify() {
+  clr('m-shopify');
+  const d = document.getElementById('shopify-domain').value.trim().replace(/^https?:\/\//, '').replace(/\/$/, '');
+  if (!d) return msg('m-shopify','Enter your store URL.','err');
+  if (!d.includes('.myshopify.com')) return msg('m-shopify','Must be a .myshopify.com domain.','err');
+  window.location.href = API + '/api/onboarding/shopify/connect?shop=' + encodeURIComponent(d) + '&businessProfileId=' + encodeURIComponent(profileId);
+}
+
+async function connectSheets() {
+  clr('m-sheets');
+  const url = document.getElementById('sheets-url').value.trim();
+  if (!url || !url.includes('docs.google.com/spreadsheets')) return msg('m-sheets','Paste a valid Google Sheets link.','err');
+  msg('m-sheets','Connecting...','info');
+  try {
+    const r = await fetch(API + '/api/onboarding/google-sheets/connect', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ businessProfileId: profileId, sheetUrl: url })
+    });
+    const d = await r.json();
+    if (r.ok) { msg('m-sheets','Sheet connected!','ok'); markDone('google_sheets'); document.getElementById('sheets-exp').classList.remove('open'); }
+    else msg('m-sheets', d.error || 'Make sure the sheet is publicly shared.', 'err');
+  } catch { msg('m-sheets','Network error.','err'); }
+}
+
+function finish() { goStep(5); }
+function openWA() { window.open('https://wa.me/' + WA_NUMBER + '?text=Hi', '_blank'); }
+</script>
+</body>
+</html>

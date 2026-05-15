@@ -193,11 +193,10 @@ router.get('/shopify/callback', async (req: Request, res: Response): Promise<voi
       timestamp: typeof timestamp === 'string' ? timestamp.trim() : undefined,
     });
 
-    res.status(200).json({
-      success: true,
-      businessProfileId: result.businessProfileId,
-      shopDomain: result.shopDomain,
-    });
+    // Redirect back to the connect page with success indicator
+    res.redirect(
+      `/connect?profileId=${encodeURIComponent(result.businessProfileId)}&connected=shopify`,
+    );
   } catch (err) {
     if (err instanceof ShopifyOAuthError) {
       switch (err.code) {
@@ -320,10 +319,9 @@ router.get('/razorpay/callback', async (req: Request, res: Response): Promise<vo
       state: state.trim(),
     });
 
-    res.status(200).json({
-      success: true,
-      businessProfileId: result.businessProfileId,
-    });
+    res.redirect(
+      `/connect?profileId=${encodeURIComponent(result.businessProfileId)}&connected=razorpay`,
+    );
   } catch (err) {
     if (err instanceof RazorpayOAuthError) {
       switch (err.code) {
@@ -441,10 +439,9 @@ router.get('/meta/callback', async (req: Request, res: Response): Promise<void> 
       state: state.trim(),
     });
 
-    res.status(200).json({
-      success: true,
-      businessProfileId: result.businessProfileId,
-    });
+    res.redirect(
+      `/connect?profileId=${encodeURIComponent(result.businessProfileId)}&connected=meta_ads`,
+    );
   } catch (err) {
     if (err instanceof MetaOAuthError) {
       switch (err.code) {
